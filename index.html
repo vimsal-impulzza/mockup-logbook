@@ -646,7 +646,7 @@
           </div>
 
           <!-- Car 1 tile -->
-          <div class="photo-tile" id="slotCar1" data-label="Vehículo — frente">
+          <div class="photo-tile" id="slotCar1" data-label="Vehículo — frontal">
             <div class="tile-empty">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -665,7 +665,7 @@
           </div>
 
           <!-- Car 2 tile -->
-          <div class="photo-tile" id="slotCar2" data-label="Vehículo — lateral">
+          <div class="photo-tile" id="slotCar2" data-label="Vehículo — trasera">
             <div class="tile-empty">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -693,7 +693,7 @@
           <div class="form-grid">
             <div class="fg">
               <label for="driverName">Conductor *</label>
-              <input id="driverName" type="text" placeholder="Nombre completo" required />
+              <input id="driverName" type="text" placeholder="Nombre completo" required style="text-transform:capitalize" />
             </div>
             <div class="fg">
               <label for="destination">Destino *</label>
@@ -705,7 +705,7 @@
             </div>
             <div class="fg">
               <label for="visitPerson">Persona a visitar *</label>
-              <input id="visitPerson" type="text" placeholder="Nombre del anfitrión" required />
+              <input id="visitPerson" type="text" placeholder="Nombre del anfitrión" required style="text-transform:capitalize" />
             </div>
             <div class="fg">
               <label for="carModel">Modelo y color *</label>
@@ -713,7 +713,7 @@
             </div>
             <div class="fg">
               <label for="phone">Teléfono</label>
-              <input id="phone" type="tel" placeholder="464 0000 0000" />
+              <input id="phone" type="tel" placeholder="464 0000 0000" inputmode="numeric" pattern="[0-9]*" />
             </div>
             <div class="fg">
               <label for="visitReason">Motivo *</label>
@@ -1051,11 +1051,11 @@
           <img class="h-thumb" src="${r.photos.face}" alt="Rostro" title="Ver rostro"
                onclick="event.stopPropagation();openLightbox('${r.photos.face}','Rostro del conductor')"
                onerror="this.style.display='none'">
-          <img class="h-thumb" src="${r.photos.car1}" alt="Auto 1" title="Ver vehículo frente"
-               onclick="event.stopPropagation();openLightbox('${r.photos.car1}','Vehículo — frente')"
+          <img class="h-thumb" src="${r.photos.car1}" alt="Auto 1" title="Ver Vehículo Frontal"
+               onclick="event.stopPropagation();openLightbox('${r.photos.car1}','Vehículo — frontal')"
                onerror="this.style.display='none'">
-          <img class="h-thumb" src="${r.photos.car2}" alt="Auto 2" title="Ver vehículo lateral"
-               onclick="event.stopPropagation();openLightbox('${r.photos.car2}','Vehículo — lateral')"
+          <img class="h-thumb" src="${r.photos.car2}" alt="Auto 2" title="Ver Vehículo Trasera"
+               onclick="event.stopPropagation();openLightbox('${r.photos.car2}','Vehículo — trasera')"
                onerror="this.style.display='none'">
         </div>
         <div class="h-view-hint">
@@ -1098,14 +1098,14 @@
           <span class="m-chip">Rostro</span>
         </div>
         <div class="m-photo sq-photo">
-          <img src="${r.photos.car1}" alt="Auto frente"
+          <img src="${r.photos.car1}" alt="Auto frontal"
             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'225\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'300\\' height=\\'225\\'/%3E%3C/svg%3E'">
-          <span class="m-chip">Vehículo — frente</span>
+          <span class="m-chip">Vehículo — frontal</span>
         </div>
         <div class="m-photo sq-photo">
-          <img src="${r.photos.car2}" alt="Auto lateral"
+          <img src="${r.photos.car2}" alt="Auto trasera"
             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'225\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'300\\' height=\\'225\\'/%3E%3C/svg%3E'">
-          <span class="m-chip">Vehículo — lateral</span>
+          <span class="m-chip">Vehículo — trasera</span>
         </div>
       </div>
       <div class="modal-fields">
@@ -1182,6 +1182,24 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
+
+  /* ── CAPITALIZE INPUTS ── */
+  ['driverName', 'visitPerson'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function(e) {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      e.target.setSelectionRange(start, end);
+    });
+  });
+
+  /* ── NUMERIC PHONE ── */
+  document.getElementById('phone').addEventListener('input', function(e) {
+    const start = e.target.selectionStart;
+    const cleaned = e.target.value.replace(/\D/g, '');
+    e.target.value = cleaned;
+    e.target.setSelectionRange(start, start);
+  });
 
   /* ── Init ── */
   renderHistory();
