@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora Vehicular</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─────────────────────────────────────────
+       DESIGN TOKENS
+       Light: warm off-white bg, deep slate primary,
+              teal accent, amber highlight.
+       Dark : deep blue-charcoal, same accents.
+    ──────────────────────────────────────────── */
+    :root {
+      --bg:          #F0EEE9;
+      --surface:     #FAFAF8;
+      --surface-2:   #EFEDE8;
+      --surface-3:   #E5E2DC;
+      --ink:         #1F2B38;
+      --ink-2:       #3D4F60;
+      --ink-3:       #6D8196;
+      --ink-4:       #9FB2C2;
+      --teal:        #2A9D8F;
+      --teal-dark:   #1F7A6E;
+      --teal-glow:   rgba(42,157,143,.14);
+      --amber:       #E9A84C;
+      --amber-dark:  #C98A30;
+      --amber-glow:  rgba(233,168,76,.15);
+      --danger:      #D64045;
+      --success:     #27AE7A;
+      --border:      rgba(31,43,56,.10);
+      --border-2:    rgba(31,43,56,.18);
+      --shadow-xs:   0 1px 3px rgba(31,43,56,.06);
+      --shadow-sm:   0 2px 8px rgba(31,43,56,.09);
+      --shadow-md:   0 6px 24px rgba(31,43,56,.13);
+      --shadow-lg:   0 18px 52px rgba(31,43,56,.18);
+      --radius-sm:   8px;
+      --radius:      13px;
+      --radius-lg:   18px;
+      --transition:  .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    [data-theme="dark"] {
+      --bg:          #141B24;
+      --surface:     #1C2635;
+      --surface-2:   #223040;
+      --surface-3:   #2A3A50;
+      --ink:         #E8EDF2;
+      --ink-2:       #A8BDD0;
+      --ink-3:       #6A8299;
+      --ink-4:       #3E5570;
+      --teal:        #2EC4B4;
+      --teal-dark:   #25A898;
+      --teal-glow:   rgba(46,196,180,.13);
+      --amber:       #F0B95A;
+      --amber-dark:  #D49840;
+      --amber-glow:  rgba(240,185,90,.13);
+      --border:      rgba(255,255,255,.07);
+      --border-2:    rgba(255,255,255,.13);
+      --shadow-xs:   0 1px 3px rgba(0,0,0,.25);
+      --shadow-sm:   0 2px 8px rgba(0,0,0,.32);
+      --shadow-md:   0 6px 24px rgba(0,0,0,.4);
+      --shadow-lg:   0 18px 52px rgba(0,0,0,.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.55;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: background var(--transition);
+    }
+
+    .brand { display: flex; align-items: center; gap: .85rem; }
+    .brand-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-icon svg { width: 20px; height: 20px; color: #fff; }
+    .brand-text h1 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--ink); line-height: 1; letter-spacing: -.01em;
+    }
+    .brand-text p {
+      font-size: .72rem; color: var(--ink-3); font-weight: 400;
+      letter-spacing: .06em; text-transform: uppercase; margin-top: .1rem;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: .75rem; }
+
+    .clock-pill {
+      display: flex; align-items: center; gap: .5rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 100px; padding: .38rem .9rem;
+      font-size: .8rem; font-weight: 600; color: var(--ink-2);
+      letter-spacing: .03em; font-variant-numeric: tabular-nums;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal); animation: pulse 2s ease-in-out infinite;
+    }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .icon-btn:hover { background: var(--teal); color: #fff; border-color: var(--teal); transform: scale(1.06); }
+
+    /* ── CONTENT ── */
+    .content {
+      padding: 2rem 2.5rem 4rem;
+      display: grid;
+      grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface); border-radius: var(--radius-lg);
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .card-head {
+      padding: 1.4rem 1.75rem 1.2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-head-left { display: flex; align-items: center; gap: .75rem; }
+    .card-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: var(--teal-glow);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-icon svg { width: 17px; height: 17px; color: var(--teal); }
+    .card-title {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.2rem; font-weight: 700; color: var(--ink); line-height: 1;
+    }
+    .card-body { padding: 1.6rem 1.75rem; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .12em; color: var(--ink-3); margin-bottom: .85rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── CAPTURE BUTTON ── */
+    .capture-btn {
+      width: 100%; padding: .85rem 1.2rem;
+      border-radius: var(--radius); border: 1.5px dashed var(--border-2);
+      background: var(--surface-2); color: var(--ink-2);
+      font-family: 'Sora', sans-serif; font-size: .88rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: .65rem; transition: all var(--transition); margin-bottom: 1rem;
+    }
+    .capture-btn:hover:not(:disabled) {
+      border-color: var(--teal); background: var(--teal-glow); color: var(--teal);
+    }
+    .capture-btn.loaded { border-style: solid; border-color: var(--teal); background: var(--teal-glow); color: var(--teal); }
+    .capture-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .capture-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+    /* ── STATUS STRIP ── */
+    .status-strip {
+      display: flex; align-items: center; gap: .55rem;
+      font-size: .78rem; font-weight: 500; color: var(--ink-3);
+      margin-bottom: 1rem; padding: .55rem .9rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2); border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+    .status-strip svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .status-strip.ok { color: var(--success); background: rgba(39,174,122,.08); border-color: rgba(39,174,122,.22); }
+
+    /* ── PHOTO STRIP (compact horizontal row) ── */
+    .photo-strip {
+      display: flex;
+      gap: .55rem;
+      margin-bottom: .85rem;
+    }
+
+    /* Each thumbnail tile */
+    .photo-tile {
+      position: relative;
+      flex: 1;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      min-width: 0;
+    }
+    .photo-tile:hover {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .photo-tile.loaded { border-color: var(--teal); }
+
+    /* The ID tile is slightly wider */
+    .photo-tile.id-tile { flex: 1.4; }
+
+    .photo-tile img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transition: opacity .4s ease;
+    }
+    .photo-tile img.show { opacity: 1; }
+
+    /* Chip label at bottom */
+    .tile-chip {
+      position: absolute; bottom: .4rem; left: .4rem;
+      background: rgba(20,27,36,.75); color: #fff;
+      font-size: .6rem; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; padding: .18rem .45rem;
+      border-radius: 4px; backdrop-filter: blur(6px); z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Magnify hint on hover */
+    .tile-zoom {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(42,157,143,.25);
+      opacity: 0; transition: opacity var(--transition); z-index: 3;
+    }
+    .tile-zoom svg { width: 22px; height: 22px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+    .photo-tile:hover .tile-zoom { opacity: 1; }
+
+    /* Empty state inside tile */
+    .tile-empty {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: .3rem;
+      color: var(--ink-4); font-size: .65rem; font-weight: 500;
+      transition: opacity var(--transition); pointer-events: none;
+    }
+    .tile-empty svg { width: 20px; height: 20px; }
+    .photo-tile.loaded .tile-empty { opacity: 0; }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(8,12,18,.92); backdrop-filter: blur(10px);
+      z-index: 500; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox.open { display: flex; animation: fadeIn .2s ease; }
+
+    .lightbox-inner {
+      position: relative; max-width: 900px; width: 100%;
+      animation: popIn .22s cubic-bezier(.34,1.4,.64,1);
+    }
+    .lightbox-img {
+      width: 100%; max-height: 82vh;
+      object-fit: contain; border-radius: var(--radius);
+      display: block; box-shadow: var(--shadow-lg);
+    }
+    .lightbox-label {
+      position: absolute; bottom: .75rem; left: .75rem;
+      background: rgba(8,12,18,.75); color: #fff;
+      font-size: .75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .09em; padding: .3rem .7rem;
+      border-radius: 6px; backdrop-filter: blur(6px);
+    }
+    .lightbox-close {
+      position: absolute; top: -.5rem; right: -.5rem;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border-2);
+      color: var(--ink-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition); z-index: 2;
+      box-shadow: var(--shadow-md);
+    }
+    .lightbox-close svg { width: 15px; height: 15px; }
+    .lightbox-close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* ── FORM ── */
+    .form-divider { margin: 1.5rem 0 1.25rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    .fg { display: flex; flex-direction: column; gap: .35rem; }
+    .fg.span2 { grid-column: 1/-1; }
+    .fg label {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--ink-3);
+    }
+    .fg input, .fg select, .fg textarea {
+      font-family: 'Sora', sans-serif; font-size: .9rem; color: var(--ink);
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: .7rem .95rem;
+      outline: none; transition: all var(--transition); width: 100%;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      border-color: var(--teal); background: var(--surface);
+      box-shadow: 0 0 0 3px var(--teal-glow);
+    }
+    .fg input::placeholder { color: var(--ink-4); }
+    .fg textarea { resize: vertical; min-height: 70px; }
+    .fg select option { background: var(--surface); }
+
+    /* ── FORM ACTIONS ── */
+    .form-actions { display: flex; gap: .75rem; margin-top: 1.5rem; }
+    .btn {
+      padding: .8rem 1.4rem; border-radius: var(--radius); border: none;
+      font-family: 'Sora', sans-serif; font-size: .88rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: .5rem; transition: all var(--transition);
+      letter-spacing: .01em; line-height: 1;
+    }
+    .btn svg { width: 17px; height: 17px; }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--border-2);
+      color: var(--ink-2); padding-left: 1.1rem; padding-right: 1.1rem;
+    }
+    .btn-outline:hover { background: var(--surface-3); }
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff; box-shadow: 0 4px 14px rgba(42,157,143,.28);
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(42,157,143,.38); }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .38; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── HISTORY ── */
+    .history-top { display: flex; gap: .65rem; margin-bottom: 1.1rem; }
+    .search-wrap { flex: 1; position: relative; }
+    .search-wrap svg {
+      position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--ink-3); pointer-events: none;
+    }
+    .search-wrap input { padding-left: 2.55rem; }
+    .count-badge {
+      display: flex; align-items: center; padding: 0 .8rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); font-size: .78rem; font-weight: 700;
+      color: var(--ink-3); white-space: nowrap; min-width: fit-content;
+    }
+
+    .h-list {
+      max-height: 620px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: .65rem; padding-right: 2px;
+    }
+    .h-list::-webkit-scrollbar { width: 4px; }
+    .h-list::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 4px; }
+
+    .h-card {
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--surface-2); padding: 1.1rem 1.2rem;
+      cursor: pointer; transition: all var(--transition);
+      animation: riseIn .3s ease-out both;
+      position: relative; overflow: hidden;
+    }
+    .h-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--teal) 0%, var(--teal-dark) 100%);
+      border-radius: 0 3px 3px 0;
+    }
+    .h-card:hover { background: var(--surface); border-color: var(--teal); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .h-card-row1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .55rem; }
+    .h-name { font-weight: 700; font-size: .97rem; color: var(--ink); line-height: 1.2; }
+    .h-ts {
+      font-size: .72rem; color: var(--ink-3); font-weight: 500;
+      white-space: nowrap; margin-left: .5rem; padding: .2rem .55rem;
+      background: var(--surface-3); border-radius: 100px; border: 1px solid var(--border);
+    }
+
+    .h-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .75rem; }
+    .h-tag {
+      font-size: .72rem; font-weight: 600; padding: .2rem .55rem;
+      border-radius: 5px; background: var(--surface-3);
+      color: var(--ink-2); border: 1px solid var(--border);
+    }
+    .h-tag.plate { background: var(--amber-glow); color: var(--amber-dark); border-color: rgba(233,168,76,.25); }
+    .h-tag.reason { background: var(--teal-glow); color: var(--teal-dark); border-color: rgba(42,157,143,.2); }
+
+    .h-thumbs { display: flex; gap: .4rem; }
+    .h-thumb {
+      width: 50px; height: 38px; object-fit: cover;
+      border-radius: 6px; border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .h-thumb:hover { transform: scale(1.1); border-color: var(--teal); }
+
+    .h-view-hint {
+      position: absolute; right: 1rem; bottom: 1rem;
+      font-size: .68rem; color: var(--ink-4);
+      display: flex; align-items: center; gap: .28rem;
+      transition: color var(--transition);
+    }
+    .h-card:hover .h-view-hint { color: var(--teal); }
+    .h-view-hint svg { width: 12px; height: 12px; }
+
+    .empty { text-align: center; padding: 3.5rem 1rem; color: var(--ink-3); }
+    .empty svg { width: 52px; height: 52px; opacity: .25; display: block; margin: 0 auto .8rem; }
+    .empty p { font-size: .88rem; }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,15,22,.65); backdrop-filter: blur(8px);
+      z-index: 200; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .overlay.open { display: flex; animation: fadeIn .2s ease; }
+
+    .modal {
+      background: var(--surface); border-radius: var(--radius-lg);
+      border: 1px solid var(--border-2); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .modal::-webkit-scrollbar { width: 4px; }
+    .modal::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 4px; }
+
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 1.75rem; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--surface); z-index: 2;
+    }
+    .modal-driver {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--ink); line-height: 1;
+    }
+    .modal-ts { font-size: .78rem; color: var(--ink-3); margin-top: .25rem; }
+
+    .close-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--ink-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition); flex-shrink: 0;
+    }
+    .close-btn svg { width: 15px; height: 15px; }
+    .close-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .modal-body { padding: 1.6rem 1.75rem; }
+
+    .modal-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-bottom: 1.5rem; }
+    .m-photo {
+      border-radius: var(--radius); overflow: hidden;
+      border: 1px solid var(--border); position: relative; background: var(--surface-2);
+    }
+    .m-photo.id-photo { grid-column: 1/-1; aspect-ratio: 21/7; }
+    .m-photo.sq-photo { aspect-ratio: 4/3; }
+    .m-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .m-chip {
+      position: absolute; bottom: .5rem; left: .5rem;
+      background: rgba(15,22,32,.72); color: #fff;
+      font-size: .65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .07em; padding: .2rem .52rem;
+      border-radius: 5px; backdrop-filter: blur(5px);
+    }
+
+    .modal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .m-field { display: flex; flex-direction: column; gap: .25rem; }
+    .m-field.full { grid-column: 1/-1; }
+    .m-label { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+    .m-val {
+      font-size: .9rem; color: var(--ink); font-weight: 500;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .6rem .85rem;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 1.75rem; right: 1.75rem;
+      background: var(--ink); color: var(--bg);
+      padding: .85rem 1.25rem; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: .65rem;
+      font-size: .85rem; font-weight: 600; z-index: 400; max-width: 320px;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all .28s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .toast.ok svg { color: var(--teal); }
+    .toast.err svg { color: var(--danger); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes pulse  { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes popIn  { from{opacity:0;transform:scale(.93) translateY(14px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    @keyframes riseIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes spin   { to{transform:rotate(360deg)} }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1060px) { .content { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) {
+      .topbar { padding: 0 1.1rem; }
+      .content { padding: 1.25rem 1.1rem 3rem; }
+      .card-body { padding: 1.25rem; }
+      .card-head { padding: 1.1rem 1.25rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal-fields { grid-template-columns: 1fr; }
+      .m-field.full { grid-column: unset; }
+      .brand-text p { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ TOP BAR ══ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Bitácora Vehicular</h1>
+        <p>Control de Acceso</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="clock-pill">
+        <span class="dot"></span>
+        <span id="clockDisplay">--:--:--</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Alternar tema">
+        <svg id="iconMoon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+        <svg id="iconSun" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none">
+          <circle cx="12" cy="12" r="5" stroke-width="2"/>
+          <path stroke-linecap="round" stroke-width="2"
+            d="M12 2v2m0 16v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M2 12h2m16 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ CONTENT ══ -->
+  <main class="content">
+
+    <!-- ════ LEFT: FORM ════ -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <h2 class="card-title">Nuevo Registro</h2>
+        </div>
+      </div>
+
+      <div class="card-body">
+
+        <div class="section-label">Evidencia fotográfica</div>
+
+        <button class="capture-btn" id="captureBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <circle cx="12" cy="13" r="3" stroke-width="2"/>
+          </svg>
+          Capturar fotografías del ingreso
+        </button>
+
+        <div class="status-strip" id="statusStrip">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke-width="2"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+          </svg>
+          <span>Captura las fotografías para habilitar el registro</span>
+        </div>
+
+        <!-- Compact photo strip: 4 tiles in one row, click to enlarge -->
+        <div class="photo-strip" id="photoStrip">
+
+          <!-- ID tile — slightly wider -->
+          <div class="photo-tile id-tile" id="slotId" data-label="Identificación (INE)">
+            <div class="tile-empty">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1"/>
+              </svg>
+              <span>Identificación</span>
+            </div>
+            <img id="imgId" src="" alt="ID" />
+            <span class="tile-chip">Identificación</span>
+            <div class="tile-zoom">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Face tile -->
+          <div class="photo-tile" id="slotFace" data-label="Rostro del conductor">
+            <div class="tile-empty">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              <span>Rostro</span>
+            </div>
+            <img id="imgFace" src="" alt="Rostro" />
+            <span class="tile-chip">Rostro</span>
+            <div class="tile-zoom">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Car 1 tile -->
+          <div class="photo-tile" id="slotCar1" data-label="Vehículo — frente">
+            <div class="tile-empty">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+              </svg>
+              <span>Vehículo</span>
+            </div>
+            <img id="imgCar1" src="" alt="Parte Frontal" />
+            <span class="tile-chip">Frontal</span>
+            <div class="tile-zoom">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Car 2 tile -->
+          <div class="photo-tile" id="slotCar2" data-label="Vehículo — lateral">
+            <div class="tile-empty">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+              </svg>
+              <span>Vehículo</span>
+            </div>
+            <img id="imgCar2" src="" alt="Parte trasera" />
+            <span class="tile-chip">Trasera</span>
+            <div class="tile-zoom">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+              </svg>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-divider">
+          <div class="section-label" style="margin-top:1.5rem">Datos del ingreso</div>
+        </div>
+
+        <form id="regForm">
+          <div class="form-grid">
+            <div class="fg">
+              <label for="driverName">Conductor *</label>
+              <input id="driverName" type="text" placeholder="Nombre completo" required />
+            </div>
+            <div class="fg">
+              <label for="destination">Destino *</label>
+              <input id="destination" type="text" placeholder="Área o domicilio" required />
+            </div>
+            <div class="fg">
+              <label for="licensePlate">Placas *</label>
+              <input id="licensePlate" type="text" placeholder="ABC-123-XY" required style="text-transform:uppercase" />
+            </div>
+            <div class="fg">
+              <label for="visitPerson">Persona a visitar *</label>
+              <input id="visitPerson" type="text" placeholder="Nombre del anfitrión" required />
+            </div>
+            <div class="fg">
+              <label for="carModel">Modelo y color *</label>
+              <input id="carModel" type="text" placeholder="Ej. Toyota Corolla – Gris" required />
+            </div>
+            <div class="fg">
+              <label for="phone">Teléfono</label>
+              <input id="phone" type="tel" placeholder="464 0000 0000" />
+            </div>
+            <div class="fg">
+              <label for="visitReason">Motivo *</label>
+              <select id="visitReason" required>
+                <option value="">Seleccionar…</option>
+                <option>Entrega</option>
+                <option>Reunión</option>
+                <option>Mantenimiento</option>
+                <option>Servicio</option>
+                <option>Visita Personal</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="companions">Ocupantes</label>
+              <input id="companions" type="number" min="1" value="1" />
+            </div>
+            <div class="fg span2">
+              <label for="observations">Observaciones</label>
+              <textarea id="observations" placeholder="Equipos especiales, notas, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" id="clearBtn">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+              Limpiar
+            </button>
+            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Registrar entrada
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- ════ RIGHT: HISTORY ════ -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 10h16M4 14h16M4 18h7"/>
+            </svg>
+          </div>
+          <h2 class="card-title">Historial</h2>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="history-top">
+          <div class="search-wrap">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" id="searchInput"
+              style="font-family:'Sora',sans-serif;font-size:.9rem;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.7rem .95rem .7rem 2.55rem;outline:none;transition:all var(--transition);width:100%"
+              placeholder="Buscar por nombre, placas, destino…" />
+          </div>
+          <div class="count-badge" id="countBadge">0</div>
+        </div>
+        <div class="h-list" id="hList">
+          <div class="empty">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p>Aún no hay registros</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ LIGHTBOX ══ -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <div class="lightbox-label" id="lightboxLabel"></div>
+      <button class="lightbox-close" id="lightboxClose">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ DETAIL MODAL ══ -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-driver" id="mDriver">—</div>
+          <div class="modal-ts" id="mTs">—</div>
+        </div>
+        <button class="close-btn" id="closeBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+
+  <!-- ══ TOAST ══ -->
+  <div class="toast" id="toast">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <span id="toastMsg"></span>
+  </div>
+
+<script>
+  /* ════════════════════════════════════
+     PHOTO CONFIGURATION
+     Replace these URLs with local paths
+     e.g. "images/id1.jpg"
+  ════════════════════════════════════ */
+  const PHOTOS = {
+    id:   'img/INE.webp',
+    face: 'img/Rostro.webp',
+    car1: 'img/Frontal.webp',
+    car2: 'img/Trasera.webp'
+  };
+
+  /* ── State ── */
+  let records     = [];
+  let photosReady = false;
+  let currentTs   = '';
+
+  /* ── DOM refs ── */
+  const captureBtn  = document.getElementById('captureBtn');
+  const statusStrip = document.getElementById('statusStrip');
+  const submitBtn   = document.getElementById('submitBtn');
+  const regForm     = document.getElementById('regForm');
+  const hList       = document.getElementById('hList');
+  const countBadge  = document.getElementById('countBadge');
+  const searchInput = document.getElementById('searchInput');
+  const overlay     = document.getElementById('overlay');
+  const closeBtn    = document.getElementById('closeBtn');
+  const themeBtn    = document.getElementById('themeBtn');
+
+  /* ── CLOCK ── */
+  function tick() {
+    const n = new Date(), p = v => String(v).padStart(2,'0');
+    const d = `${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}`;
+    const t = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+    document.getElementById('clockDisplay').textContent = `${d}  ${t}`;
+    currentTs = `${d}  ${t}`;
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ── THEME ── */
+  function setTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.getElementById('iconMoon').style.display = dark ? 'none' : '';
+    document.getElementById('iconSun').style.display  = dark ? ''     : 'none';
+  }
+  setTheme(false);
+  themeBtn.addEventListener('click', () =>
+    setTheme(document.documentElement.getAttribute('data-theme') !== 'dark')
+  );
+
+  /* ── PHOTO CAPTURE ── */
+  captureBtn.addEventListener('click', startCapture);
+
+  function startCapture() {
+    captureBtn.disabled = true;
+    captureBtn.innerHTML = `
+      <svg style="animation:spin .7s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+      </svg>
+      Cargando fotografías…`;
+
+    const slots = [
+      { imgId:'imgId',   slotId:'slotId',   src:PHOTOS.id   },
+      { imgId:'imgFace', slotId:'slotFace',  src:PHOTOS.face },
+      { imgId:'imgCar1', slotId:'slotCar1',  src:PHOTOS.car1 },
+      { imgId:'imgCar2', slotId:'slotCar2',  src:PHOTOS.car2 }
+    ];
+
+    let done = 0;
+    slots.forEach(({ imgId, slotId, src }) => {
+      const img  = document.getElementById(imgId);
+      const tile = document.getElementById(slotId);
+
+      const finish = () => {
+        img.classList.add('show');
+        tile.classList.add('loaded');
+        // Wire lightbox click on the tile (only once loaded)
+        tile.onclick = () => openLightbox(img.src, tile.dataset.label);
+        if (++done === slots.length) onAllLoaded();
+      };
+
+      img.onload  = finish;
+      img.onerror = () => {
+        img.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect fill='%23ccc' width='400' height='240'/%3E%3Ctext x='50%25' y='50%25' fill='%23888' font-size='16' text-anchor='middle' dy='.35em' font-family='sans-serif'%3ESin imagen%3C/text%3E%3C/svg%3E`;
+        finish();
+      };
+      img.src = src;
+    });
+  }
+
+  function onAllLoaded() {
+    photosReady = true;
+    submitBtn.disabled = false;
+    captureBtn.disabled = false;
+    captureBtn.classList.add('loaded');
+    captureBtn.innerHTML = `
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      Fotografías capturadas — volver a capturar`;
+    statusStrip.classList.add('ok');
+    statusStrip.innerHTML = `
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      <span>4 fotografías listas — puedes registrar la entrada</span>`;
+  }
+
+  /* ── FORM SUBMIT ── */
+  regForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!photosReady) { showToast('Primero captura las fotografías', false); return; }
+
+    const rec = {
+      uid:          Date.now(),
+      ts:           currentTs,
+      driverName:   document.getElementById('driverName').value.trim(),
+      destination:  document.getElementById('destination').value.trim(),
+      licensePlate: document.getElementById('licensePlate').value.toUpperCase().trim(),
+      visitPerson:  document.getElementById('visitPerson').value.trim(),
+      carModel:     document.getElementById('carModel').value.trim(),
+      phone:        document.getElementById('phone').value.trim(),
+      visitReason:  document.getElementById('visitReason').value,
+      companions:   document.getElementById('companions').value || '0',
+      observations: document.getElementById('observations').value.trim(),
+      photos:       { ...PHOTOS }
+    };
+
+    records.unshift(rec);
+    renderHistory();
+    showToast(`Entrada registrada — ${rec.driverName}`, true);
+    resetAll();
+  });
+
+  /* ── RESET ── */
+  function resetAll() {
+    regForm.reset();
+    photosReady = false;
+    submitBtn.disabled = true;
+
+    ['imgId','imgFace','imgCar1','imgCar2'].forEach(id => {
+      const img = document.getElementById(id);
+      img.src = ''; img.classList.remove('show');
+    });
+    ['slotId','slotFace','slotCar1','slotCar2'].forEach(id => {
+      const tile = document.getElementById(id);
+      tile.classList.remove('loaded');
+      tile.onclick = null; // Remove lightbox click until re-captured
+    });
+
+    captureBtn.disabled = false;
+    captureBtn.classList.remove('loaded');
+    captureBtn.innerHTML = `
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+        <circle cx="12" cy="13" r="3" stroke-width="2"/>
+      </svg>
+      Capturar fotografías del ingreso`;
+    statusStrip.classList.remove('ok');
+    statusStrip.innerHTML = `
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+      </svg>
+      <span>Captura las fotografías para habilitar el registro</span>`;
+  }
+
+  document.getElementById('clearBtn').addEventListener('click', resetAll);
+
+  /* ── RENDER HISTORY ── */
+  function renderHistory(q = '') {
+    const data = q
+      ? records.filter(r =>
+          [r.driverName,r.licensePlate,r.destination,r.visitPerson,r.carModel,r.visitReason]
+            .some(v => v.toLowerCase().includes(q.toLowerCase())))
+      : records;
+
+    countBadge.textContent = data.length;
+
+    if (!data.length) {
+      hList.innerHTML = `
+        <div class="empty">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <p>${q ? `Sin resultados para "${q}"` : 'Aún no hay registros'}</p>
+        </div>`;
+      return;
+    }
+
+    hList.innerHTML = data.map((r,i) => `
+      <div class="h-card" data-uid="${r.uid}" style="animation-delay:${i*.04}s"
+           role="button" tabindex="0" aria-label="Ver detalle de ${r.driverName}">
+        <div class="h-card-row1">
+          <div class="h-name">${r.driverName}</div>
+          <div class="h-ts">${r.ts}</div>
+        </div>
+        <div class="h-tags">
+          <span class="h-tag plate">${r.licensePlate}</span>
+          <span class="h-tag reason">${r.visitReason}</span>
+          <span class="h-tag">${r.destination}</span>
+          <span class="h-tag">${r.carModel}</span>
+        </div>
+        <div class="h-thumbs">
+          <img class="h-thumb" src="${r.photos.id}"   alt="ID"     title="Ver identificación"
+               onclick="event.stopPropagation();openLightbox('${r.photos.id}','Identificación')"
+               onerror="this.style.display='none'">
+          <img class="h-thumb" src="${r.photos.face}" alt="Rostro" title="Ver rostro"
+               onclick="event.stopPropagation();openLightbox('${r.photos.face}','Rostro del conductor')"
+               onerror="this.style.display='none'">
+          <img class="h-thumb" src="${r.photos.car1}" alt="Auto 1" title="Ver vehículo frente"
+               onclick="event.stopPropagation();openLightbox('${r.photos.car1}','Vehículo — frente')"
+               onerror="this.style.display='none'">
+          <img class="h-thumb" src="${r.photos.car2}" alt="Auto 2" title="Ver vehículo lateral"
+               onclick="event.stopPropagation();openLightbox('${r.photos.car2}','Vehículo — lateral')"
+               onerror="this.style.display='none'">
+        </div>
+        <div class="h-view-hint">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+          </svg>
+          Ver detalle
+        </div>
+      </div>`
+    ).join('');
+
+    hList.querySelectorAll('.h-card').forEach(card => {
+      const open = () => {
+        const rec = records.find(r => r.uid === +card.dataset.uid);
+        if (rec) openModal(rec);
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') open(); });
+    });
+  }
+
+  searchInput.addEventListener('input', e => renderHistory(e.target.value.trim()));
+
+  /* ── DETAIL MODAL ── */
+  function openModal(r) {
+    document.getElementById('mDriver').textContent = r.driverName;
+    document.getElementById('mTs').textContent     = `Hora de entrada: ${r.ts}`;
+
+    document.getElementById('mBody').innerHTML = `
+      <div class="modal-photos">
+        <div class="m-photo id-photo">
+          <img src="${r.photos.id}" alt="ID"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'600\\' height=\\'200\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'600\\' height=\\'200\\'/%3E%3C/svg%3E'">
+          <span class="m-chip">Identificación</span>
+        </div>
+        <div class="m-photo sq-photo">
+          <img src="${r.photos.face}" alt="Rostro"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'225\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'300\\' height=\\'225\\'/%3E%3C/svg%3E'">
+          <span class="m-chip">Rostro</span>
+        </div>
+        <div class="m-photo sq-photo">
+          <img src="${r.photos.car1}" alt="Auto frente"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'225\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'300\\' height=\\'225\\'/%3E%3C/svg%3E'">
+          <span class="m-chip">Vehículo — frente</span>
+        </div>
+        <div class="m-photo sq-photo">
+          <img src="${r.photos.car2}" alt="Auto lateral"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'225\\'%3E%3Crect fill=\\'%23ddd\\' width=\\'300\\' height=\\'225\\'/%3E%3C/svg%3E'">
+          <span class="m-chip">Vehículo — lateral</span>
+        </div>
+      </div>
+      <div class="modal-fields">
+        <div class="m-field"><div class="m-label">Hora de entrada</div><div class="m-val">${r.ts}</div></div>
+        <div class="m-field"><div class="m-label">Conductor</div><div class="m-val">${r.driverName}</div></div>
+        <div class="m-field"><div class="m-label">Placas</div><div class="m-val">${r.licensePlate}</div></div>
+        <div class="m-field"><div class="m-label">Vehículo</div><div class="m-val">${r.carModel}</div></div>
+        <div class="m-field"><div class="m-label">Destino</div><div class="m-val">${r.destination}</div></div>
+        <div class="m-field"><div class="m-label">Persona a visitar</div><div class="m-val">${r.visitPerson}</div></div>
+        <div class="m-field"><div class="m-label">Motivo</div><div class="m-val">${r.visitReason}</div></div>
+        <div class="m-field"><div class="m-label">Teléfono</div><div class="m-val">${r.phone}</div></div>
+        <div class="m-field"><div class="m-label">Acompañantes</div><div class="m-val">${r.companions}</div></div>
+        ${r.observations ? `<div class="m-field full"><div class="m-label">Observaciones</div><div class="m-val">${r.observations}</div></div>` : ''}
+      </div>`;
+
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (lightbox.classList.contains('open')) { closeLightbox(); return; }
+      closeModal();
+    }
+  });
+
+  /* ── LIGHTBOX ── */
+  const lightbox      = document.getElementById('lightbox');
+  const lightboxImg   = document.getElementById('lightboxImg');
+  const lightboxLabel = document.getElementById('lightboxLabel');
+  const lightboxClose = document.getElementById('lightboxClose');
+
+  // Exposed globally so inline onclick in rendered history cards can reach it
+  window.openLightbox = function(src, label) {
+    lightboxImg.src           = src;
+    lightboxLabel.textContent = label || '';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    if (!overlay.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+  // Make photos inside detail modal also open the lightbox
+  document.getElementById('mBody').addEventListener('click', e => {
+    const img = e.target.closest('.m-photo img');
+    if (img) {
+      const chip = img.closest('.m-photo')?.querySelector('.m-chip');
+      openLightbox(img.src, chip ? chip.textContent : '');
+    }
+  });
+
+  /* ── TOAST (toast timer declared here) ── */
+  let toastTimer;
+  function showToast(msg, ok = true) {
+    const el = document.getElementById('toast');
+    el.className = `toast ${ok ? 'ok' : 'err'}`;
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  /* ── Init ── */
+  renderHistory();
+</script>
+</body>
+</html>
